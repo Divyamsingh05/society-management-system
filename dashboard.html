@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SocietyPlus</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">S+</div>
+                <div class="logo-text">SocietyPlus</div>
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link active"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a></li>
+                <li class="nav-item"><a href="members.html" class="nav-link"><i class="fas fa-users"></i><span>Members</span></a></li>
+                <li class="nav-item"><a href="notices.html" class="nav-link"><i class="fas fa-bullhorn"></i><span>Notice Board</span></a></li>
+                <li class="nav-item"><a href="maintenance.html" class="nav-link"><i class="fas fa-file-invoice-dollar"></i><span>Maintenance</span></a></li>
+                <li class="nav-item"><a href="complaints.html" class="nav-link"><i class="fas fa-headset"></i><span>Help Desk</span></a></li>
+                <li class="nav-item"><a href="visitors.html" class="nav-link"><i class="fas fa-user-shield"></i><span>Visitors</span></a></li>
+            </ul>
+            <div class="nav-links" style="margin-top: auto;">
+                <li class="nav-item"><a href="#" id="logoutBtn" class="nav-link" style="color: var(--danger);"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="page-header">
+                <h1 class="page-title">Dashboard Overview</h1>
+                <p class="page-subtitle">Welcome back, <b id="userFullName">Admin</b></p>
+            </header>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header"><div class="stat-icon" style="background:rgba(99,102,241,0.1);color:var(--primary);"><i class="fas fa-users"></i></div></div>
+                    <div class="stat-value" id="totalMembersCount">0</div>
+                    <div class="stat-label">Total Residents</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header"><div class="stat-icon" style="background:rgba(34,197,94,0.1);color:var(--success);"><i class="fas fa-bullhorn"></i></div></div>
+                    <div class="stat-value" id="totalNoticesCount">0</div>
+                    <div class="stat-label">Active Notices</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header"><div class="stat-icon" style="background:rgba(239,68,68,0.1);color:var(--danger);"><i class="fas fa-clock"></i></div></div>
+                    <div class="stat-value" id="pendingBillsCount">0</div>
+                    <div class="stat-label">Pending Payments</div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                <div class="card">
+                    <h3>Recent Transactions</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Member</th><th>Amount</th><th>Status</th></tr></thead>
+                            <tbody id="recentPaymentsTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>Recent Notices</h3>
+                    <div id="recentNoticesList"></div>
+                    <a href="notices.html" style="display:block;text-align:center;margin-top:1rem;color:var(--primary);text-decoration:none;">View All</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script src="js/data.js"></script>
+    <script>
+        checkAuth();
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            sessionStorage.removeItem('loggedInUser');
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>

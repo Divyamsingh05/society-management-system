@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maintenance - SocietyPlus</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+    
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-container"><div class="logo-icon">S+</div><div class="logo-text">SocietyPlus</div></div>
+            <ul class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a></li>
+                <li class="nav-item"><a href="members.html" class="nav-link"><i class="fas fa-users"></i><span>Members</span></a></li>
+                <li class="nav-item"><a href="notices.html" class="nav-link"><i class="fas fa-bullhorn"></i><span>Notice Board</span></a></li>
+                <li class="nav-item"><a href="maintenance.html" class="nav-link active"><i class="fas fa-file-invoice-dollar"></i><span>Maintenance</span></a></li>
+                <li class="nav-item"><a href="complaints.html" class="nav-link"><i class="fas fa-headset"></i><span>Help Desk</span></a></li>
+                <li class="nav-item"><a href="visitors.html" class="nav-link"><i class="fas fa-user-shield"></i><span>Visitors</span></a></li>
+            </ul>
+            <div class="nav-links" style="margin-top:auto;"><li class="nav-item"><a href="index.html" class="nav-link" style="color:var(--danger);"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div><h1 class="page-title">Maintenance Bills</h1><p class="page-subtitle">Track and manage payments</p></div>
+                <button class="btn btn-primary" onclick="openBillModal()"><i class="fas fa-plus"></i> Generate Bill</button>
+            </header>
+
+            <div class="card">
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Resident</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="maintenanceTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="billModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); z-index:1000; align-items:center; justify-content:center;">
+        <div class="card" style="width:100%; max-width:400px; margin:0;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:1.5rem;"><h3>Generate Bill</h3><button onclick="document.getElementById('billModal').style.display='none'" style="border:none;background:none;font-size:1.5rem;cursor:pointer;">&times;</button></div>
+            <form id="addBillForm">
+                <div class="form-group"><label>Select Member</label><select id="memberIdSelect" style="width:100%;padding:10px;border-radius:10px;"></select></div>
+                <div class="form-group"><label>Amount (₹)</label><input type="number" id="billAmount" required></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Create Bill</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        checkAuth();
+        const renderBills = () => {
+            const bills = JSON.parse(localStorage.getItem('maintenance')) || [];
+            const members = JSON.parse(localStorage.getItem('members')) || [];
+            const tbody = document.getElementById('maintenanceTableBody');
+            tbody.innerHTML = '';
+            bills.reverse().forEach(b => {
+                const member = members.find(m => m.id == b.memberId);
+                tbody.innerHTML += `<tr>
+                    <td><b>${member ? member.name : 'Unknown'}</b> (${member ? member.flatNo : '-'})</td>
+                    <td>₹${b.amount}</td>
+                    <td><span class="status-badge ${b.status === 'paid' ? 'badge-success' : 'badge-warning'}">${b.status}</span></td>
+                    <td>
+                        ${b.status === 'unpaid' ? `<button onclick="payBill(${b.id})" class="btn btn-primary" style="padding:5px 10px; font-size:0.8rem;">Pay Now</button>` : '<span style="color:var(--success); font-weight:600;">Paid</span>'}
+                    </td>
+                </tr>`;
+            });
+        };
+
+        window.openBillModal = () => {
+            const members = JSON.parse(localStorage.getItem('members')) || [];
+            const select = document.getElementById('memberIdSelect');
+            select.innerHTML = '';
+            members.forEach(m => { select.innerHTML += `<option value="${m.id}">${m.flatNo} - ${m.name}</option>`; });
+            document.getElementById('billModal').style.display='flex';
+        };
+
+        document.getElementById('addBillForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const bills = JSON.parse(localStorage.getItem('maintenance')) || [];
+            bills.push({
+                id: Date.now(),
+                memberId: document.getElementById('memberIdSelect').value,
+                amount: document.getElementById('billAmount').value,
+                status: 'unpaid'
+            });
+            localStorage.setItem('maintenance', JSON.stringify(bills));
+            document.getElementById('billModal').style.display='none';
+            renderBills();
+        });
+
+        window.payBill = (id) => {
+            let bills = JSON.parse(localStorage.getItem('maintenance'));
+            const bill = bills.find(b => b.id == id);
+            if (bill) bill.status = 'paid';
+            localStorage.setItem('maintenance', JSON.stringify(bills));
+            renderBills();
+        };
+
+        renderBills();
+    </script>
+</body>
+</html>

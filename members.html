@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Members - SocietyPlus</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+    
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-container"><div class="logo-icon">S+</div><div class="logo-text">SocietyPlus</div></div>
+            <ul class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a></li>
+                <li class="nav-item"><a href="members.html" class="nav-link active"><i class="fas fa-users"></i><span>Members</span></a></li>
+                <li class="nav-item"><a href="notices.html" class="nav-link"><i class="fas fa-bullhorn"></i><span>Notice Board</span></a></li>
+                <li class="nav-item"><a href="maintenance.html" class="nav-link"><i class="fas fa-file-invoice-dollar"></i><span>Maintenance</span></a></li>
+                <li class="nav-item"><a href="complaints.html" class="nav-link"><i class="fas fa-headset"></i><span>Help Desk</span></a></li>
+                <li class="nav-item"><a href="visitors.html" class="nav-link"><i class="fas fa-user-shield"></i><span>Visitors</span></a></li>
+            </ul>
+            <div class="nav-links" style="margin-top: auto;">
+                <li class="nav-item"><a href="index.html" class="nav-link" style="color:var(--danger);"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div><h1 class="page-title">Society Members</h1><p class="page-subtitle">Manage resident records</p></div>
+                <button class="btn btn-primary" onclick="document.getElementById('memberModal').style.display='flex'"><i class="fas fa-plus"></i> Add Resident</button>
+            </header>
+
+            <div class="card">
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Flat</th><th>Name</th><th>Contact</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="memberTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="memberModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); z-index:1000; align-items:center; justify-content:center;">
+        <div class="card" style="width:100%; max-width:400px; margin:0;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:1.5rem;"><h3>Add Member</h3><button onclick="document.getElementById('memberModal').style.display='none'" style="border:none;background:none;font-size:1.5rem;cursor:pointer;">&times;</button></div>
+            <form id="addMemberForm">
+                <div class="form-group"><label>Flat No</label><input type="text" id="flatNo" required></div>
+                <div class="form-group"><label>Name</label><input type="text" id="name" required></div>
+                <div class="form-group"><label>Contact</label><input type="text" id="contact" required></div>
+                <div class="form-group"><label>Status</label><select id="status" style="width:100%;padding:10px;border-radius:10px;"><option value="owner">Owner</option><option value="tenant">Tenant</option></select></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Add Member</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        checkAuth();
+        const renderMembers = () => {
+            const members = JSON.parse(localStorage.getItem('members')) || [];
+            const tbody = document.getElementById('memberTableBody');
+            tbody.innerHTML = '';
+            members.forEach(m => {
+                tbody.innerHTML += `<tr>
+                    <td><b>${m.flatNo}</b></td>
+                    <td>${m.name}</td>
+                    <td>${m.contact}</td>
+                    <td><span class="status-badge ${m.status === 'owner' ? 'badge-success' : 'badge-warning'}">${m.status}</span></td>
+                    <td><button onclick="deleteMember(${m.id})" style="color:var(--danger);border:none;background:none;cursor:pointer;"><i class="fas fa-trash"></i></button></td>
+                </tr>`;
+            });
+        };
+
+        document.getElementById('addMemberForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const members = JSON.parse(localStorage.getItem('members')) || [];
+            members.push({
+                id: Date.now(),
+                flatNo: document.getElementById('flatNo').value,
+                name: document.getElementById('name').value,
+                contact: document.getElementById('contact').value,
+                status: document.getElementById('status').value
+            });
+            localStorage.setItem('members', JSON.stringify(members));
+            document.getElementById('memberModal').style.display='none';
+            renderMembers();
+        });
+
+        window.deleteMember = (id) => {
+            let members = JSON.parse(localStorage.getItem('members'));
+            members = members.filter(m => m.id != id);
+            localStorage.setItem('members', JSON.stringify(members));
+            renderMembers();
+        };
+
+        renderMembers();
+    </script>
+</body>
+</html>

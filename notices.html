@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notices - SocietyPlus</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+    
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-container"><div class="logo-icon">S+</div><div class="logo-text">SocietyPlus</div></div>
+            <ul class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a></li>
+                <li class="nav-item"><a href="members.html" class="nav-link"><i class="fas fa-users"></i><span>Members</span></a></li>
+                <li class="nav-item"><a href="notices.html" class="nav-link active"><i class="fas fa-bullhorn"></i><span>Notice Board</span></a></li>
+                <li class="nav-item"><a href="maintenance.html" class="nav-link"><i class="fas fa-file-invoice-dollar"></i><span>Maintenance</span></a></li>
+                <li class="nav-item"><a href="complaints.html" class="nav-link"><i class="fas fa-headset"></i><span>Help Desk</span></a></li>
+                <li class="nav-item"><a href="visitors.html" class="nav-link"><i class="fas fa-user-shield"></i><span>Visitors</span></a></li>
+            </ul>
+            <div class="nav-links" style="margin-top:auto;"><li class="nav-item"><a href="index.html" class="nav-link" style="color:var(--danger);"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div><h1 class="page-title">Notice Board</h1><p class="page-subtitle">Announcements and Alerts</p></div>
+                <button class="btn btn-primary" onclick="document.getElementById('noticeModal').style.display='flex'"><i class="fas fa-plus"></i> Post Notice</button>
+            </header>
+
+            <div id="noticeGrid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px,1fr)); gap:1.5rem;">
+                <!-- Notices will load here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="noticeModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); z-index:1000; align-items:center; justify-content:center;">
+        <div class="card" style="width:100%; max-width:400px; margin:0;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:1.5rem;"><h3>Post New Notice</h3><button onclick="document.getElementById('noticeModal').style.display='none'" style="border:none;background:none;font-size:1.5rem;cursor:pointer;">&times;</button></div>
+            <form id="addNoticeForm">
+                <div class="form-group"><label>Title</label><input type="text" id="noticeTitle" required></div>
+                <div class="form-group"><label>Content</label><textarea id="noticeContent" rows="4" style="width:100%;padding:10px;border-radius:10px;border:1px solid #ddd;"></textarea></div>
+                <div class="form-group"><label>Expiry Date</label><input type="date" id="expiryDate" required></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Publish Notice</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        checkAuth();
+        const renderNotices = () => {
+            const notices = JSON.parse(localStorage.getItem('notices')) || [];
+            const grid = document.getElementById('noticeGrid');
+            grid.innerHTML = '';
+            notices.reverse().forEach(n => {
+                grid.innerHTML += `<div class="card" style="margin:0; position:relative;">
+                    <button onclick="deleteNotice(${n.id})" style="position:absolute;top:1rem;right:1rem;color:var(--danger);border:none;background:none;cursor:pointer;"><i class="fas fa-trash"></i></button>
+                    <div style="font-size:0.8rem; color:var(--primary); margin-bottom:0.5rem;"><i class="far fa-calendar-alt"></i> Exp: ${n.expiry}</div>
+                    <h3>${n.title}</h3>
+                    <p style="color:var(--text-muted); font-size:0.9rem; margin-top:0.5rem;">${n.content}</p>
+                </div>`;
+            });
+        };
+
+        document.getElementById('addNoticeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const notices = JSON.parse(localStorage.getItem('notices')) || [];
+            notices.push({
+                id: Date.now(),
+                title: document.getElementById('noticeTitle').value,
+                content: document.getElementById('noticeContent').value,
+                expiry: document.getElementById('expiryDate').value
+            });
+            localStorage.setItem('notices', JSON.stringify(notices));
+            document.getElementById('noticeModal').style.display='none';
+            renderNotices();
+        });
+
+        window.deleteNotice = (id) => {
+            let notices = JSON.parse(localStorage.getItem('notices'));
+            notices = notices.filter(n => n.id != id);
+            localStorage.setItem('notices', JSON.stringify(notices));
+            renderNotices();
+        };
+
+        renderNotices();
+    </script>
+</body>
+</html>

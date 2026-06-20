@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visitors - SocietyPlus</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+    
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-container"><div class="logo-icon">S+</div><div class="logo-text">SocietyPlus</div></div>
+            <ul class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a></li>
+                <li class="nav-item"><a href="members.html" class="nav-link"><i class="fas fa-users"></i><span>Members</span></a></li>
+                <li class="nav-item"><a href="notices.html" class="nav-link"><i class="fas fa-bullhorn"></i><span>Notice Board</span></a></li>
+                <li class="nav-item"><a href="maintenance.html" class="nav-link"><i class="fas fa-file-invoice-dollar"></i><span>Maintenance</span></a></li>
+                <li class="nav-item"><a href="complaints.html" class="nav-link"><i class="fas fa-headset"></i><span>Help Desk</span></a></li>
+                <li class="nav-item"><a href="visitors.html" class="nav-link active"><i class="fas fa-user-shield"></i><span>Visitors</span></a></li>
+            </ul>
+            <div class="nav-links" style="margin-top:auto;"><li class="nav-item"><a href="index.html" class="nav-link" style="color:var(--danger);"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div><h1 class="page-title">Visitor Management</h1><p class="page-subtitle">Track entry and exit of society visitors</p></div>
+                <button class="btn btn-primary" onclick="document.getElementById('visitorModal').style.display='flex'"><i class="fas fa-plus"></i> New Entry</button>
+            </header>
+
+            <div class="card">
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Name</th><th>Flat No</th><th>Purpose</th><th>Entry Time</th><th>Action</th></tr></thead>
+                        <tbody id="visitorsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="visitorModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); z-index:1000; align-items:center; justify-content:center;">
+        <div class="card" style="width:100%; max-width:400px; margin:0;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:1.5rem;"><h3>Visitor Entry</h3><button onclick="document.getElementById('visitorModal').style.display='none'" style="border:none;background:none;font-size:1.5rem;cursor:pointer;">&times;</button></div>
+            <form id="addVisitorForm">
+                <div class="form-group"><label>Visitor Name</label><input type="text" id="visitorName" required></div>
+                <div class="form-group"><label>Visiting Flat No</label><input type="text" id="targetFlat" required></div>
+                <div class="form-group"><label>Purpose</label><input type="text" id="purpose" placeholder="e.g. Delivery, Guest" required></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Record Entry</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        checkAuth();
+        const renderVisitors = () => {
+            const visitors = JSON.parse(localStorage.getItem('visitors')) || [];
+            const tbody = document.getElementById('visitorsTableBody');
+            tbody.innerHTML = '';
+            visitors.reverse().forEach(v => {
+                tbody.innerHTML += `<tr>
+                    <td><b>${v.name}</b></td>
+                    <td>${v.flatNo}</td>
+                    <td>${v.purpose}</td>
+                    <td>${v.entryTime}</td>
+                    <td>
+                        ${v.status === 'in' ? `<button onclick="visitorExit(${v.id})" class="btn btn-primary" style="padding:5px 10px; font-size:0.8rem; background:var(--danger);">Mark Exit</button>` : `<span style="color:var(--secondary);">Exited at ${v.exitTime}</span>`}
+                    </td>
+                </tr>`;
+            });
+        };
+
+        document.getElementById('addVisitorForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const visitors = JSON.parse(localStorage.getItem('visitors')) || [];
+            const now = new Date().toLocaleTimeString();
+            visitors.push({
+                id: Date.now(),
+                name: document.getElementById('visitorName').value,
+                flatNo: document.getElementById('targetFlat').value,
+                purpose: document.getElementById('purpose').value,
+                entryTime: now,
+                status: 'in'
+            });
+            localStorage.setItem('visitors', JSON.stringify(visitors));
+            document.getElementById('visitorModal').style.display='none';
+            renderVisitors();
+        });
+
+        window.visitorExit = (id) => {
+            let visitors = JSON.parse(localStorage.getItem('visitors'));
+            const vis = visitors.find(v => v.id == id);
+            if (vis) {
+                vis.status = 'out';
+                vis.exitTime = new Date().toLocaleTimeString();
+            }
+            localStorage.setItem('visitors', JSON.stringify(visitors));
+            renderVisitors();
+        };
+
+        renderVisitors();
+    </script>
+</body>
+</html>

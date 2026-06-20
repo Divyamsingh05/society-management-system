@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Help Desk - SocietyPlus</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+    </div>
+    
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo-container"><div class="logo-icon">S+</div><div class="logo-text">SocietyPlus</div></div>
+            <ul class="nav-links">
+                <li class="nav-item"><a href="dashboard.html" class="nav-link"><i class="fas fa-chart-pie"></i><span>Dashboard</span></a></li>
+                <li class="nav-item"><a href="members.html" class="nav-link"><i class="fas fa-users"></i><span>Members</span></a></li>
+                <li class="nav-item"><a href="notices.html" class="nav-link"><i class="fas fa-bullhorn"></i><span>Notice Board</span></a></li>
+                <li class="nav-item"><a href="maintenance.html" class="nav-link"><i class="fas fa-file-invoice-dollar"></i><span>Maintenance</span></a></li>
+                <li class="nav-item"><a href="complaints.html" class="nav-link active"><i class="fas fa-headset"></i><span>Help Desk</span></a></li>
+                <li class="nav-item"><a href="visitors.html" class="nav-link"><i class="fas fa-user-shield"></i><span>Visitors</span></a></li>
+            </ul>
+            <div class="nav-links" style="margin-top:auto;"><li class="nav-item"><a href="index.html" class="nav-link" style="color:var(--danger);"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a></li></div>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-header" style="display:flex; justify-content:space-between; align-items:flex-end;">
+                <div><h1 class="page-title">Help Desk</h1><p class="page-subtitle">Track and resolve society complaints</p></div>
+                <button class="btn btn-primary" onclick="document.getElementById('complaintModal').style.display='flex'"><i class="fas fa-plus"></i> New Complaint</button>
+            </header>
+
+            <div class="card">
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Subject</th><th>Description</th><th>Status</th><th>Action</th></tr></thead>
+                        <tbody id="complaintsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal -->
+    <div id="complaintModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); backdrop-filter:blur(4px); z-index:1000; align-items:center; justify-content:center;">
+        <div class="card" style="width:100%; max-width:400px; margin:0;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:1.5rem;"><h3>Raise Complaint</h3><button onclick="document.getElementById('complaintModal').style.display='none'" style="border:none;background:none;font-size:1.5rem;cursor:pointer;">&times;</button></div>
+            <form id="addComplaintForm">
+                <div class="form-group"><label>Subject</label><input type="text" id="compSubject" required></div>
+                <div class="form-group"><label>Description</label><textarea id="compDesc" rows="3" style="width:100%;padding:10px;border-radius:10px;border:1px solid #ddd;"></textarea></div>
+                <button type="submit" class="btn btn-primary" style="width:100%;">Submit Complaint</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/auth.js"></script>
+    <script>
+        checkAuth();
+        const renderComplaints = () => {
+            const complaints = JSON.parse(localStorage.getItem('complaints')) || [];
+            const tbody = document.getElementById('complaintsTableBody');
+            tbody.innerHTML = '';
+            complaints.reverse().forEach(c => {
+                tbody.innerHTML += `<tr>
+                    <td><b>${c.subject}</b></td>
+                    <td>${c.desc}</td>
+                    <td><span class="status-badge ${c.status === 'resolved' ? 'badge-success' : 'badge-warning'}">${c.status}</span></td>
+                    <td>
+                        ${c.status === 'pending' ? `<button onclick="resolveComp(${c.id})" class="btn btn-primary" style="padding:5px 10px; font-size:0.8rem;">Resolve</button>` : '<i class="fas fa-check-double" style="color:var(--success);"></i>'}
+                    </td>
+                </tr>`;
+            });
+        };
+
+        document.getElementById('addComplaintForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const complaints = JSON.parse(localStorage.getItem('complaints')) || [];
+            complaints.push({
+                id: Date.now(),
+                subject: document.getElementById('compSubject').value,
+                desc: document.getElementById('compDesc').value,
+                status: 'pending'
+            });
+            localStorage.setItem('complaints', JSON.stringify(complaints));
+            document.getElementById('complaintModal').style.display='none';
+            renderComplaints();
+        });
+
+        window.resolveComp = (id) => {
+            let complaints = JSON.parse(localStorage.getItem('complaints'));
+            const comp = complaints.find(c => c.id == id);
+            if (comp) comp.status = 'resolved';
+            localStorage.setItem('complaints', JSON.stringify(complaints));
+            renderComplaints();
+        };
+
+        renderComplaints();
+    </script>
+</body>
+</html>

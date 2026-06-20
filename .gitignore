@@ -1,0 +1,12 @@
+# Common IDE folders
+.vscode/
+.idea/
+
+# OS generated files
+Thumbs.db
+Desktop.ini
+
+# PHP specific
+composer.lock
+vendor/
+.env
